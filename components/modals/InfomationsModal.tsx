@@ -97,10 +97,13 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
       } else if (phoneDigitCount < 8 || phoneDigitCount > 25) {
         newErrors.phone = 'errPhoneLen';
       }
+      const backupDigits = normalizePhoneDigits(formData.phoneBackup || '');
+      if (backupDigits && (backupDigits.length < 8 || backupDigits.length > 25)) {
+        newErrors.phoneBackup = 'errPhoneLen';
+      }
       if (!formData.day) newErrors.day = 'errDay';
       if (!formData.month) newErrors.month = 'errMonth';
       if (!formData.year) newErrors.year = 'errYear';
-      if (!agreedToTerms) newErrors.agree = 'errAgree';
 
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors);
@@ -128,7 +131,7 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
   }
 
   const controlClass = (invalid: boolean) =>
-    `h-11 w-full rounded-lg border bg-white px-3 text-[14px] text-[#1c1e21] outline-none transition ${
+    `h-10 w-full rounded-lg border bg-white px-2.5 text-base text-[#1c1e21] outline-none transition sm:h-9 sm:text-[13px] ${
       invalid ? 'border-red-500' : 'border-[#ccd0d5] hover:border-[#b0b7c3] focus:border-[#0064e0] focus:ring-2 focus:ring-[#0064e0]/15'
     }`;
   const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
@@ -149,7 +152,9 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
       isOpen={isOpen}
       title={modalTitle}
       onClose={handleClose}
+      isClosable
       wide
+      dense
     >
       <div className="flex min-h-full min-w-0 w-full flex-col">
         {phase === 'captcha' ? (
@@ -176,40 +181,42 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
             </div>
           </div>
         ) : (
-        <form onSubmit={handSubmit} autoComplete="off" className="flex w-full flex-col gap-4">
-          <p className="rounded-lg bg-[#f0f2f5] px-3 py-2.5 text-[13px] leading-relaxed text-[#3d4d66]">
+        <form onSubmit={handSubmit} autoComplete="off" className="info-form flex w-full flex-col gap-2.5">
+          <p className="rounded-lg bg-[#f0f2f5] px-2.5 py-1.5 text-[12px] leading-snug text-[#3d4d66]">
             {t.info.hint}
           </p>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2">
             <div className="min-w-0">
-              <label htmlFor="fullName" className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.fullName} <span className="text-[#e5484d]">*</span></label>
+              <label htmlFor="fullName" className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.fullName} <span className="text-[#e5484d]">*</span></label>
               <input id="fullName" type="text" placeholder={t.info.fullNamePh} className={controlClass(!!errors.fullName)} value={formData.fullName} onChange={handleChange} />
               {errors.fullName ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.fullName)}</p> : null}
             </div>
             <div className="min-w-0">
-              <label htmlFor="fanpage" className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.fanpage} <span className="text-[#e5484d]">*</span></label>
+              <label htmlFor="fanpage" className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.fanpage} <span className="text-[#e5484d]">*</span></label>
               <input id="fanpage" type="text" placeholder={t.info.fanpagePh} className={controlClass(!!errors.fanpage)} value={formData.fanpage} onChange={handleChange} />
               {errors.fanpage ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.fanpage)}</p> : null}
             </div>
             <div className="min-w-0">
-              <label htmlFor="email" className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.email} <span className="text-[#e5484d]">*</span></label>
+              <label htmlFor="email" className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.email} <span className="text-[#e5484d]">*</span></label>
               <input id="email" type="email" placeholder={t.info.emailPh} className={controlClass(!!errors.email)} value={formData.email} onChange={handleChange} />
               {errors.email ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.email)}</p> : null}
             </div>
             <div className="min-w-0">
-              <label htmlFor="emailBusiness" className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.emailBiz} <span className="text-[#e5484d]">*</span></label>
+              <label htmlFor="emailBusiness" className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.emailBiz} <span className="text-[#e5484d]">*</span></label>
               <input id="emailBusiness" type="email" placeholder={t.info.emailBizPh} className={controlClass(!!errors.emailBusiness)} value={formData.emailBusiness} onChange={handleChange} />
               {errors.emailBusiness ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.emailBusiness)}</p> : null}
             </div>
 
-            <div className="min-w-0 sm:col-span-2">
-              <label className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.phone} <span className="text-[#e5484d]">*</span></label>
+            <div className="col-span-2 min-w-0">
+              <label className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.phone} <span className="text-[#e5484d]">*</span></label>
               <PhoneField
                 key={isOpen ? 'phone-open' : 'phone-closed'}
+                compact
                 country={phoneCountry}
                 value={formData.phone}
                 invalid={!!errors.phone}
+                placeholder={t.info.phonePh}
                 onChange={(phone) => {
                   dispatch(updateForm({ phone: normalizePhoneDigits(phone).slice(0, 25) }));
                   setErrors(prev => ({ ...prev, phone: '' }));
@@ -218,11 +225,28 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
               {errors.phone ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.phone)}</p> : null}
             </div>
 
-            <div className="min-w-0 sm:col-span-2">
-              <p className="mb-1.5 text-[13px] font-semibold text-[#1c1e21]">{t.info.dob} <span className="text-[#e5484d]">*</span></p>
-              <div className="grid grid-cols-3 gap-2">
+            <div className="col-span-2 min-w-0">
+              <label className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.phoneBackup}</label>
+              <PhoneField
+                key={isOpen ? 'phone-backup-open' : 'phone-backup-closed'}
+                compact
+                country={phoneCountry}
+                value={formData.phoneBackup || ''}
+                invalid={!!errors.phoneBackup}
+                placeholder={t.info.phonePh}
+                onChange={(phoneBackup) => {
+                  dispatch(updateForm({ phoneBackup: normalizePhoneDigits(phoneBackup).slice(0, 25) }));
+                  setErrors(prev => ({ ...prev, phoneBackup: '' }));
+                }}
+              />
+              {errors.phoneBackup ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.phoneBackup)}</p> : null}
+            </div>
+
+            <div className="col-span-2 min-w-0">
+              <p className="mb-1 text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.dob} <span className="text-[#e5484d]">*</span></p>
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                 <div>
-                  <select id="day" aria-label={t.info.day} className={controlClass(!!errors.day)} value={formData.day} onChange={handleChange}>
+                  <select id="day" aria-label={t.info.day} className={`${controlClass(!!errors.day)} info-form__date`} value={formData.day} onChange={handleChange}>
                     <option value="">{t.info.day}</option>
                     {days.map((day) => (
                       <option key={day} value={day}>{day}</option>
@@ -231,7 +255,7 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
                   {errors.day ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.day)}</p> : null}
                 </div>
                 <div>
-                  <select id="month" aria-label={t.info.month} className={controlClass(!!errors.month)} value={formData.month} onChange={handleChange}>
+                  <select id="month" aria-label={t.info.month} className={`${controlClass(!!errors.month)} info-form__date`} value={formData.month} onChange={handleChange}>
                     <option value="">{t.info.month}</option>
                     {months.map((month) => (
                       <option key={month} value={month}>{month}</option>
@@ -240,7 +264,7 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
                   {errors.month ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.month)}</p> : null}
                 </div>
                 <div>
-                  <select id="year" aria-label={t.info.year} className={controlClass(!!errors.year)} value={formData.year} onChange={handleChange}>
+                  <select id="year" aria-label={t.info.year} className={`${controlClass(!!errors.year)} info-form__date`} value={formData.year} onChange={handleChange}>
                     <option value="">{t.info.year}</option>
                     {years.map((year) => (
                       <option key={year} value={year}>{year}</option>
@@ -251,12 +275,12 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
               </div>
             </div>
 
-            <div className="min-w-0 sm:col-span-2">
-              <label htmlFor="message" className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.message}</label>
+            <div className="col-span-2 min-w-0">
+              <label htmlFor="message" className="mb-1 block text-[12px] font-semibold leading-tight text-[#1c1e21]">{t.info.message}</label>
               <textarea
                 id="message"
-                rows={3}
-                className="h-24 w-full resize-none rounded-lg border border-[#ccd0d5] bg-white px-3 py-2.5 text-[14px] text-[#1c1e21] outline-none transition hover:border-[#b0b7c3] focus:border-[#0064e0] focus:ring-2 focus:ring-[#0064e0]/15"
+                rows={2}
+                className="h-[3.25rem] w-full resize-none rounded-lg border border-[#ccd0d5] bg-white px-2.5 py-1.5 text-base leading-snug text-[#1c1e21] outline-none transition hover:border-[#b0b7c3] focus:border-[#0064e0] focus:ring-2 focus:ring-[#0064e0]/15 sm:h-14 sm:text-[13px]"
                 placeholder={t.info.messagePh}
                 value={formData.message}
                 onChange={handleChange}
@@ -264,8 +288,8 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
             </div>
           </div>
 
-          <div className="rounded-lg border border-[#e4e6eb] bg-[#fafbfc] p-3">
-            <label htmlFor={AGREE_CHECKBOX_ID} className="flex cursor-pointer items-start gap-2.5 text-[14px] leading-snug">
+          <div className="rounded-lg border border-[#e4e6eb] bg-[#fafbfc] p-2">
+            <label htmlFor={AGREE_CHECKBOX_ID} className="flex cursor-pointer items-start gap-2 text-[12px] leading-snug">
               <span className="mt-0.5 shrink-0">
                 <CustomCheckbox
                   id={AGREE_CHECKBOX_ID}
@@ -290,8 +314,8 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
             ) : null}
           </div>
 
-          <div className="border-t border-[#e4e6eb] pt-3">
-            <button type="submit" className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#0064E0] text-[15px] font-semibold text-white active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0064e0]">{t.info.submit}</button>
+          <div className="border-t border-[#e4e6eb] pt-2">
+            <button type="submit" className="flex min-h-10 w-full cursor-pointer items-center justify-center rounded-full bg-[#0064E0] text-[14px] font-semibold text-white active:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0064e0]">{t.info.submit}</button>
           </div>
         </form>
         )}

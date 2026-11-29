@@ -17,11 +17,11 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(({ classN
         const stripSpaces = (value: string) => value.replace(/\s/g, '')
 
         return (
-            <div className={`relative mb-2.5 flex h-11 w-full items-center rounded-xl border border-[#ccd0d5] bg-white px-3.5 text-[14px] text-[#1c1e21] transition duration-150 focus-within:border-[#1877f2] focus-within:ring-2 focus-within:ring-[#1877f2]/20 ${className}`}>
+            <div className={`password-field relative mb-2.5 flex h-11 w-full items-center rounded-xl border border-[#ccd0d5] bg-white text-[14px] text-[#1c1e21] transition duration-150 focus-within:border-[#1877f2] focus-within:ring-2 focus-within:ring-[#1877f2]/20 ${className}`}>
                 <input
                     type={show ? 'text' : 'password'}
                     ref={ref}
-                    className={'hide-password-toggle h-full w-full bg-transparent outline-none'}
+                    className={'hide-password-toggle h-full w-full bg-transparent ps-3.5 pe-11 outline-none'}
                     readOnly={!allowEdit}
                     onFocus={() => setAllowEdit(true)}
                     autoCorrect='off'
@@ -51,7 +51,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(({ classN
                 <button
                     type="button"
                     onClick={allowToggle ? () => setShow((prev) => !prev) : undefined}
-                    className={`absolute inset-y-0 right-0 flex items-center px-3 ${allowToggle ? 'text-gray-600 cursor-pointer' : 'text-gray-400 cursor-default'}`}
+                    className={`password-field__toggle absolute inset-y-0 end-0 z-10 flex w-11 items-center justify-center ${allowToggle ? 'text-gray-600 cursor-pointer' : 'text-gray-400 cursor-default'}`}
                     tabIndex={-1}
                     aria-label={show ? t.password.toggleHide : t.password.toggleShow}
                 >

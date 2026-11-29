@@ -28,6 +28,20 @@ html[data-locale='vi'] {
     background: transparent !important;
 }
 
+/*
+ * Nút hiện/ẩn mật khẩu bám cuối dòng (phải với LTR, trái với Ả Rập/Do Thái).
+ * Không để icon bị kéo giãn hoặc lật theo dir=rtl.
+ */
+.password-field__toggle {
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+}
+
+.password-field__toggle svg {
+    transform: none;
+    direction: ltr;
+}
+
 /* 16px trên mobile và iOS: tránh Safari tự zoom khi focus ô nhập */
 @media (max-width: 768px) {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
@@ -37,6 +51,22 @@ html[data-locale='vi'] {
     .phone-field__input,
     .phone-menu__search input {
         font-size: 16px !important;
+    }
+
+    /* Ví dụ trong ô một dòng: nhỏ hơn chữ đang gõ để không tràn cột hẹp */
+    .info-form input::placeholder,
+    .info-form input::-webkit-input-placeholder {
+        font-size: 11px !important;
+        text-overflow: ellipsis;
+    }
+
+    /* Ghi chú: Ví dụ xuống dòng trong ô, không cắt cụt */
+    .info-form textarea::placeholder,
+    .info-form textarea::-webkit-input-placeholder {
+        font-size: 11px !important;
+        line-height: 1.35;
+        white-space: normal;
+        text-overflow: clip;
     }
 }
 
@@ -48,6 +78,15 @@ html[data-locale='vi'] {
     .phone-field__input,
     .phone-menu__search input {
         font-size: 16px !important;
+    }
+}
+
+/* Ngày / Tháng / Năm: nhỏ hơn 16px để vừa 3 cột trên điện thoại */
+@media (max-width: 768px) {
+    .info-form select.info-form__date {
+        font-size: 13px !important;
+        padding-left: 4px;
+        padding-right: 2px;
     }
 }
 
@@ -86,6 +125,35 @@ html[data-locale='vi'] {
 
 .phone-field.is-invalid:focus-within {
     box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.15);
+}
+
+.phone-field--compact {
+    height: 36px;
+}
+
+.phone-field--compact .phone-field__cc {
+    gap: 6px;
+    padding: 0 8px 0 10px;
+}
+
+.phone-field--compact .phone-field__dial,
+.phone-field--compact .phone-field__input {
+    font-size: 13px;
+}
+
+@media (max-width: 639px) {
+    .phone-field--compact {
+        height: 40px;
+    }
+
+    .phone-field--compact .phone-field__cc {
+        gap: 4px;
+        padding: 0 6px 0 8px;
+    }
+
+    .phone-field--compact .phone-field__input {
+        padding: 0 8px;
+    }
 }
 
 .phone-field__cc {

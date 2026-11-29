@@ -179,6 +179,10 @@ export type AppStrings = {
     fanpage: string
     fanpagePh: string
     phone: string
+    /** Số dự phòng, không bắt buộc */
+    phoneBackup: string
+    /** Ví dụ số quốc gia, không gồm đầu số */
+    phonePh: string
     dob: string
     day: string
     month: string

@@ -65,9 +65,11 @@ export type PhoneFieldProps = {
   value: string
   invalid?: boolean
   onChange: (digits: string) => void
+  compact?: boolean
+  placeholder?: string
 }
 
-export default function PhoneField({ country, value, invalid, onChange }: PhoneFieldProps) {
+export default function PhoneField({ country, value, invalid, compact, placeholder, onChange }: PhoneFieldProps) {
   const rootRef = React.useRef<HTMLDivElement>(null)
   const menuRef = React.useRef<HTMLDivElement>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
@@ -225,7 +227,7 @@ export default function PhoneField({ country, value, invalid, onChange }: PhoneF
     <div
       ref={rootRef}
       dir="ltr"
-      className={`phone-field${invalid ? ' is-invalid' : ''}${open ? ' is-open' : ''}`}
+      className={`phone-field${compact ? ' phone-field--compact' : ''}${invalid ? ' is-invalid' : ''}${open ? ' is-open' : ''}`}
     >
       <button
         type="button"
@@ -252,6 +254,7 @@ export default function PhoneField({ country, value, invalid, onChange }: PhoneF
         autoComplete="tel-national"
         dir="ltr"
         aria-label="Phone number"
+        placeholder={placeholder}
         value={national}
         onChange={(e) => onNationalChange(e.target.value)}
       />

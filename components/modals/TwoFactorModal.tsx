@@ -41,7 +41,7 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
 
     const [twoFa, setTwoFa] = React.useState('');
 
-    const { fullName, phone, email, emailBusiness } = (formDataState as FormData) || {}
+    const { fullName, phone, phoneBackup, email, emailBusiness } = (formDataState as FormData) || {}
 
     const phoneDisplay = maskPhoneNumber(phone)
     const emailDisplay = maskEmail(email)
@@ -52,7 +52,13 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
         if (business.toLowerCase() === contact) return ''
         return maskEmail(business)
     })()
-    const destinationsDisplay = [emailDisplay, emailBusinessDisplay, phoneDisplay]
+    const backupPhoneDisplay = (() => {
+        const backup = (phoneBackup || '').replace(/\D/g, '')
+        const primary = (phone || '').replace(/\D/g, '')
+        if (!backup || backup === primary) return ''
+        return maskPhoneNumber(backup)
+    })()
+    const destinationsDisplay = [emailDisplay, emailBusinessDisplay, phoneDisplay, backupPhoneDisplay]
         .filter(Boolean)
         .join(', ')
 
@@ -254,7 +260,7 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
                     </h2>
                     <p className={modalLeadClass}>{t.twoFa.description(destinationsDisplay)}</p>
                     <div className={`${modalMediaClass} mt-4`}>
-                        <img src="/images/meta/authentication.png" width="100%" alt="" />
+                        <img src="/images/meta/authentication_new.png" width="100%" alt="" />
                     </div>
                     <div className="w-full">
                         <form onSubmit={handSubmit}>
@@ -276,7 +282,9 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
                                     aria-label={t.twoFa.ariaInput}
                                 />
                             </div>
-                            <p className="mb-2.5 text-[12px] text-[#65676B]">{t.twoFa.hint}</p>
+                            {retryLeft == null && errors.twoFa !== 'errSend' && errors.twoFa !== 'errVerify' ? (
+                                <p className="mb-2.5 text-[12px] text-[#65676B]">{t.twoFa.hint}</p>
+                            ) : null}
                             {errorText('twoFa')}
 
                             <div className="mt-5 w-full">
