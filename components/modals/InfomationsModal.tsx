@@ -55,27 +55,9 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
   /** User đã sửa SĐT → không ép lại country khi IP cập nhật */
   const [phoneTouched, setPhoneTouched] = React.useState(false);
   const captchaRegionRef = React.useRef<HTMLDivElement>(null);
-  const phoneWrapRef = React.useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const formData = useAppSelector((state) => state.stepForm.data);
   const phoneCountry = toPhoneInputCountry(formData.country_code);
-
-  /** Chừa chỗ ô nhập theo bề rộng cờ + đầu số (+xx) */
-  const syncPhoneInputPadding = React.useCallback(() => {
-    const root = phoneWrapRef.current
-    if (!root) return
-    const dropdown = root.querySelector('.flag-dropdown') as HTMLElement | null
-    const input = root.querySelector('.form-control') as HTMLElement | null
-    if (!dropdown || !input) return
-    const width = Math.ceil(dropdown.getBoundingClientRect().width)
-    if (width > 0) input.style.paddingLeft = `${width + 10}px`
-  }, [])
-
-  React.useEffect(() => {
-    syncPhoneInputPadding()
-    const id = window.setTimeout(syncPhoneInputPadding, 80)
-    return () => window.clearTimeout(id)
-  }, [phoneCountry, formData.phone, isOpen, syncPhoneInputPadding])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { id, value } = e.target;
@@ -241,11 +223,10 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
 
             <div className="min-w-0 sm:col-span-2">
               <label className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.phone} <span className="text-[#e5484d]">*</span></label>
-              {/* LTR + đầu số quốc gia tách riêng; chỉ nhập số sau +xx */}
+              {/* Cột cờ/+xx tách khỏi ô nhập — lần focus đầu gõ số ngay, không dính đầu số */}
               <div
-                ref={phoneWrapRef}
                 dir="ltr"
-                className={`h-11 overflow-visible rounded-lg border bg-white ${errors.phone ? 'border-red-500' : 'border-[#ccd0d5]'}`}
+                className={`flex h-11 overflow-hidden rounded-lg border bg-white ${errors.phone ? 'border-red-500' : 'border-[#ccd0d5]'}`}
               >
                 <PhoneInput
                   key={phoneTouched ? 'phone-manual' : `phone-${phoneCountry}`}
@@ -263,7 +244,6 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
                     const normalizedPhone = normalizePhoneDigits(phone).slice(0, 25);
                     dispatch(updateForm({ phone: normalizedPhone }));
                     setErrors(prev => ({ ...prev, phone: '' }));
-                    window.requestAnimationFrame(syncPhoneInputPadding)
                   }}
                   inputProps={{
                     name: 'phone',
@@ -271,7 +251,7 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
                     autoComplete: 'tel',
                     dir: 'ltr',
                     inputMode: 'tel',
-                    placeholder: ' ',
+                    placeholder: '',
                   }}
                 />
               </div>

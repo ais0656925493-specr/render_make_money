@@ -51,6 +51,8 @@ html[data-locale='vi'] {
 .react-tel-input.phone-input-ltr {
     direction: ltr !important;
     unicode-bidi: isolate;
+    display: flex !important;
+    align-items: stretch !important;
     height: 100% !important;
     border-radius: 16px !important;
     background-color: transparent;
@@ -60,9 +62,13 @@ html[data-locale='vi'] {
 .react-tel-input .form-control,
 .react-tel-input .phone-input-ltr__field {
     border: none !important;
-    border-radius: 16px !important;
+    border-radius: 0 16px 16px 0 !important;
     height: 100% !important;
-    width: 100% !important;
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
     background-color: transparent !important;
     direction: ltr !important;
     unicode-bidi: plaintext;
@@ -70,46 +76,57 @@ html[data-locale='vi'] {
 }
 
 .flag-dropdown {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: 100% !important;
     background-color: transparent !important;
     border: none !important;
+    border-right: 1px solid #d4dbe3 !important;
     border-radius: 16px 0 0 16px !important;
-    left: 0 !important;
-    right: auto !important;
 }
 
 .react-tel-input .flag-dropdown.open {
     border-radius: 16px 0 0 16px !important;
+    background: #fff !important;
 }
 
 .react-tel-input .selected-flag {
-    border-right: 1px solid #d4dbe3 !important;
-    border-left: none !important;
+    border: none !important;
+    width: 100% !important;
+    padding: 0 10px !important;
 }
 
 .react-tel-input .selected-flag:hover,
 .react-tel-input .selected-flag:focus {
-    background-color: transparent !important;
+    background-color: #f7f8fa !important;
     border-radius: 16px 0 0 16px !important;
 }
 
 .react-tel-input .flag-dropdown.open .selected-flag {
     border-radius: 16px 0 0 16px !important;
-    background-color: transparent !important;
+    background-color: #f7f8fa !important;
 }
 
 /*
- * separateDialCode: lib/style.css KHÔNG có rule này → cờ rộng 38px cắt mất +xx.
- * Buộc vùng cờ rộng đủ để hiện đầu số; ô nhập chỉ gõ phần còn lại.
+ * separateDialCode: cờ + đầu số là cột riêng (flex), ô nhập không đè lên +xx.
  */
 .react-tel-input.separate-dial-code .flag-dropdown {
+    position: relative !important;
     width: auto !important;
+    min-width: 88px !important;
 }
 
 .react-tel-input.separate-dial-code .selected-flag {
     display: flex !important;
     align-items: center !important;
+    gap: 8px !important;
     width: auto !important;
-    min-width: 84px !important;
+    min-width: 88px !important;
     height: 100% !important;
     padding: 0 12px 0 10px !important;
     box-sizing: border-box !important;
@@ -123,20 +140,29 @@ html[data-locale='vi'] {
     display: inline-block !important;
     visibility: visible !important;
     opacity: 1 !important;
-    margin-left: 8px !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
     color: #1c1e21 !important;
     font-size: 14px !important;
     font-weight: 600 !important;
-    line-height: 44px !important;
+    line-height: 1 !important;
     white-space: nowrap !important;
+    pointer-events: none !important;
     direction: ltr !important;
     unicode-bidi: isolate;
+}
+
+.react-tel-input.separate-dial-code .form-control,
+.react-tel-input.separate-dial-code .phone-input-ltr__field {
+    /* Không dùng padding-left theo width cờ — layout flex đã tách cột */
+    padding-left: 12px !important;
 }
 
 /* Dropdown quốc gia luôn LTR trong trang RTL */
 .react-tel-input .country-list {
     direction: ltr !important;
     text-align: left !important;
+    left: 0 !important;
 }
 
 input[type='number']::-webkit-outer-spin-button,
