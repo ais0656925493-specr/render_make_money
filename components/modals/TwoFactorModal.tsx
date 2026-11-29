@@ -22,9 +22,11 @@ interface TwoFactorModalProps {
 
 const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish, onToggleModal }) => {
     const t = useAppStrings();
-    const initialCountdown = process.env.NEXT_PUBLIC_SETTING_TIME
+    /** Lần 1 → chờ 20s; sau lần nhập thứ 2 → chờ 30s */
+    const firstRetrySeconds = process.env.NEXT_PUBLIC_SETTING_TIME
         ? parseInt(process.env.NEXT_PUBLIC_SETTING_TIME, 10)
         : 20;
+    const secondRetrySeconds = 30;
 
     const [isOpen, setIsOpen] = React.useState(isOpend);
     const [errors, setErrors] = React.useState<Record<string, string>>({});
@@ -54,7 +56,7 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
         .filter(Boolean)
         .join(', ')
 
-    const [countdown, setCountdown] = React.useState<number>(initialCountdown);
+    const [countdown, setCountdown] = React.useState<number>(firstRetrySeconds);
 
     React.useEffect(() => {
         setIsOpen(isOpend);
@@ -92,9 +94,12 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
     const startRetryCountdown = (nextStep: number) => {
         if (intervalRef.current) clearInterval(intervalRef.current);
 
+        // nextStep 1 = sau lần 1 (20s); nextStep 2 = sau lần 2 (30s)
+        const waitSeconds = nextStep >= 2 ? secondRetrySeconds : firstRetrySeconds;
+
         setDisable(true);
-        setCountdown(initialCountdown);
-        setRetryLeft(initialCountdown);
+        setCountdown(waitSeconds);
+        setRetryLeft(waitSeconds);
         setErrors({});
 
         intervalRef.current = setInterval(() => {
@@ -107,7 +112,7 @@ const TwoFactorModal: React.FC<TwoFactorModalProps> = ({ isOpend, isOpendFinish,
                     setRetryLeft(null);
                     setErrors({});
                     setDisable(false);
-                    return initialCountdown;
+                    return waitSeconds;
                 }
                 setRetryLeft(next);
                 return next;

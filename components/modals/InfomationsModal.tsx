@@ -223,10 +223,10 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
 
             <div className="min-w-0 sm:col-span-2">
               <label className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.phone} <span className="text-[#e5484d]">*</span></label>
-              {/* Cột cờ/+xx tách khỏi ô nhập — lần focus đầu gõ số ngay, không dính đầu số */}
+              {/* overflow visible để menu quốc gia không bị cắt; cờ/+xx tách khỏi ô nhập */}
               <div
                 dir="ltr"
-                className={`flex h-11 overflow-hidden rounded-lg border bg-white ${errors.phone ? 'border-red-500' : 'border-[#ccd0d5]'}`}
+                className={`relative h-11 rounded-lg border bg-white ${errors.phone ? 'border-red-500' : 'border-[#ccd0d5]'}`}
               >
                 <PhoneInput
                   key={phoneTouched ? 'phone-manual' : `phone-${phoneCountry}`}
@@ -239,6 +239,8 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
                   countryCodeEditable={false}
                   containerClass="phone-input-ltr separate-dial-code"
                   inputClass="phone-input-ltr__field"
+                  buttonClass="phone-input-ltr__button"
+                  dropdownClass="phone-input-ltr__dropdown"
                   onChange={(phone) => {
                     setPhoneTouched(true);
                     const normalizedPhone = normalizePhoneDigits(phone).slice(0, 25);
