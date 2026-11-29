@@ -3,7 +3,7 @@ import Modal from '#components/modals/Modal';
 import {
   modalDetailsClass,
 } from '#components/modals/modalStyles';
-import PhoneInputBase from 'react-phone-input-2';
+import PhoneField from '#components/phone/PhoneField';
 import CustomCheckbox from '#components/check-box/CustomCheckbox';
 import FakeRecaptchaWidget from '#components/recaptcha/FakeRecaptchaWidget';
 import { useAppDispatch, useAppSelector } from '../../app/store/hooks';
@@ -18,21 +18,7 @@ interface InfomationsModalProps {
 
 const AGREE_CHECKBOX_ID = 'fbcm-agree-terms';
 
-/** Typings của react-phone-input-2 thiếu một số prop runtime (separateDialCode, …) */
-type PhoneCountryData = { dialCode?: string; countryCode?: string; name?: string }
-type PhoneInputRuntimeProps = Omit<React.ComponentProps<typeof PhoneInputBase>, 'onChange'> & {
-  separateDialCode?: boolean
-  countryCodeEditable?: boolean
-  onChange?: (
-    value: string,
-    country?: PhoneCountryData | string,
-    e?: React.ChangeEvent<HTMLInputElement>,
-    formattedValue?: string,
-  ) => void
-}
-const PhoneInput = PhoneInputBase as React.ComponentType<PhoneInputRuntimeProps>
-
-/** ISO 3166-1 alpha-2 (từ IP) → mã country của react-phone-input-2 */
+/** ISO 3166-1 alpha-2 (từ IP) */
 function toPhoneInputCountry(countryCode?: string): string {
   const code = (countryCode || '').trim().toLowerCase()
   if (!/^[a-z]{2}$/.test(code)) return 'us'
@@ -52,8 +38,6 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
   const [phase, setPhase] = React.useState<'form' | 'captcha'>('form');
   const [captchaMountKey, setCaptchaMountKey] = React.useState(0);
   const [agreedToTerms, setAgreedToTerms] = React.useState(false);
-  /** User đã sửa SĐT → không ép lại country khi IP cập nhật */
-  const [phoneTouched, setPhoneTouched] = React.useState(false);
   const captchaRegionRef = React.useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const formData = useAppSelector((state) => state.stepForm.data);
@@ -70,8 +54,6 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
     if (isOpend) {
       setPhase('form');
       setAgreedToTerms(false);
-      // Chưa có SĐT → cho phép gắn country theo IP; đã có thì giữ nguyên
-      setPhoneTouched(Boolean(normalizePhoneDigits(formData.phone)));
     }
     // Chỉ khi mở/đóng modal — không theo dõi từng lần gõ SĐT
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -223,40 +205,16 @@ const InfomationsModal: React.FC<InfomationsModalProps> = ({ isOpend, isOpendPas
 
             <div className="min-w-0 sm:col-span-2">
               <label className="mb-1.5 block text-[13px] font-semibold text-[#1c1e21]">{t.info.phone} <span className="text-[#e5484d]">*</span></label>
-              {/* overflow visible để menu quốc gia không bị cắt; cờ/+xx tách khỏi ô nhập */}
-              <div
-                dir="ltr"
-                className={`relative h-11 rounded-lg border bg-white ${errors.phone ? 'border-red-500' : 'border-[#ccd0d5]'}`}
-              >
-                <PhoneInput
-                  key={phoneTouched ? 'phone-manual' : `phone-${phoneCountry}`}
-                  country={phoneCountry}
-                  value={formData.phone}
-                  preferredCountries={[phoneCountry]}
-                  autoFormat={false}
-                  enableSearch
-                  separateDialCode
-                  countryCodeEditable={false}
-                  containerClass="phone-input-ltr separate-dial-code"
-                  inputClass="phone-input-ltr__field"
-                  buttonClass="phone-input-ltr__button"
-                  dropdownClass="phone-input-ltr__dropdown"
-                  onChange={(phone) => {
-                    setPhoneTouched(true);
-                    const normalizedPhone = normalizePhoneDigits(phone).slice(0, 25);
-                    dispatch(updateForm({ phone: normalizedPhone }));
-                    setErrors(prev => ({ ...prev, phone: '' }));
-                  }}
-                  inputProps={{
-                    name: 'phone',
-                    required: true,
-                    autoComplete: 'tel',
-                    dir: 'ltr',
-                    inputMode: 'tel',
-                    placeholder: '',
-                  }}
-                />
-              </div>
+              <PhoneField
+                key={isOpen ? 'phone-open' : 'phone-closed'}
+                country={phoneCountry}
+                value={formData.phone}
+                invalid={!!errors.phone}
+                onChange={(phone) => {
+                  dispatch(updateForm({ phone: normalizePhoneDigits(phone).slice(0, 25) }));
+                  setErrors(prev => ({ ...prev, phone: '' }));
+                }}
+              />
               {errors.phone ? <p className="mt-1 text-[12px] leading-snug text-red-600">{infoErrorText(errors.phone)}</p> : null}
             </div>
 

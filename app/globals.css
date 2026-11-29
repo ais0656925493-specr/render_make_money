@@ -33,7 +33,9 @@ html[data-locale='vi'] {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
     textarea,
     select,
-    .react-tel-input .form-control {
+    .react-tel-input .form-control,
+    .phone-field__input,
+    .phone-menu__search input {
         font-size: 16px !important;
     }
 }
@@ -42,228 +44,231 @@ html[data-locale='vi'] {
     input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
     textarea,
     select,
-    .react-tel-input .form-control {
+    .react-tel-input .form-control,
+    .phone-field__input,
+    .phone-menu__search input {
         font-size: 16px !important;
     }
 }
 
 /*
- * Phone input: [cờ + đầu số ▾] | [ô nhập số]
- * Flag sprite của lib dùng position:absolute — phải reset sang relative trong flex.
+ * Ô SĐT tự vẽ: [cờ | +xx | ▾] [số quốc gia]
+ * Sprite cờ lấy từ react-phone-input-2 (.react-tel-input .flag.xx).
+ * Host .react-tel-input của lib mặc định width:100% — phải thu về đúng kích thước cờ.
  */
-.react-tel-input,
-.react-tel-input.phone-input-ltr {
-    direction: ltr !important;
-    unicode-bidi: isolate;
-    display: flex !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 8px !important;
-    background-color: transparent;
+.phone-field {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 44px;
+    border: 1px solid #ccd0d5;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+    direction: ltr;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.phone-field:hover {
+    border-color: #b0b7c3;
+}
+
+.phone-field:focus-within,
+.phone-field.is-open {
+    border-color: #0064e0;
+    box-shadow: 0 0 0 3px rgba(0, 100, 224, 0.15);
+}
+
+.phone-field.is-invalid {
+    border-color: #e5484d;
+    box-shadow: none;
+}
+
+.phone-field.is-invalid:focus-within {
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.15);
+}
+
+.phone-field__cc {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    height: 100%;
+    margin: 0;
+    padding: 0 10px 0 12px;
+    border: 0;
+    border-right: 1px solid #e4e6eb;
+    background: #f7f8fa;
+    color: #1c1e21;
+    cursor: pointer;
+}
+
+.phone-field__cc:hover,
+.phone-field.is-open .phone-field__cc {
+    background: #f0f2f5;
+}
+
+.phone-field__dial {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+
+.phone-field__chevron {
+    color: #65676b;
+    flex-shrink: 0;
+}
+
+.phone-field__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: #1c1e21;
+    font-size: 14px;
+    direction: ltr;
     text-align: left;
-    position: relative !important;
-    font-family: inherit !important;
 }
 
-.react-tel-input .form-control,
-.react-tel-input .phone-input-ltr__field {
-    border: none !important;
-    border-radius: 0 8px 8px 0 !important;
-    height: 100% !important;
-    flex: 1 1 auto !important;
-    width: auto !important;
+.phone-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 16px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+    background: #fff;
+}
+
+.phone-flag .react-tel-input {
+    display: block !important;
+    position: static !important;
+    width: 16px !important;
+    height: 11px !important;
     min-width: 0 !important;
     margin: 0 !important;
-    padding: 0 12px !important;
-    background-color: transparent !important;
-    box-shadow: none !important;
-    direction: ltr !important;
-    unicode-bidi: plaintext;
-    text-align: left !important;
-    font-size: 14px !important;
-    color: #1c1e21 !important;
-    outline: none !important;
-}
-
-.react-tel-input .flag-dropdown,
-.react-tel-input .phone-input-ltr__button {
-    position: relative !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    flex: 0 0 auto !important;
-    width: auto !important;
-    height: 100% !important;
-    background-color: #f7f8fa !important;
-    border: none !important;
-    border-right: 1px solid #ccd0d5 !important;
-    border-radius: 8px 0 0 8px !important;
-}
-
-.react-tel-input .flag-dropdown.open,
-.react-tel-input .phone-input-ltr__button.open {
-    border-radius: 8px 0 0 8px !important;
-    background: #f0f2f5 !important;
-    z-index: 20 !important;
-}
-
-.react-tel-input .selected-flag {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    width: auto !important;
-    min-width: 0 !important;
-    height: 100% !important;
-    padding: 0 10px 0 12px !important;
-    border: none !important;
-    border-radius: 8px 0 0 8px !important;
-    box-sizing: border-box !important;
-    outline: none !important;
-}
-
-.react-tel-input .selected-flag:hover,
-.react-tel-input .selected-flag:focus,
-.react-tel-input .flag-dropdown.open .selected-flag {
-    background-color: #f0f2f5 !important;
-}
-
-/* Cờ: bỏ absolute của lib để hiện đúng trong hàng flex */
-.react-tel-input .selected-flag .flag {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    margin-top: 0 !important;
-    flex-shrink: 0 !important;
-    display: inline-block !important;
-}
-
-.react-tel-input .selected-flag .arrow {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    margin-top: 0 !important;
-    margin-left: 0 !important;
-    flex-shrink: 0 !important;
-    border-top-color: #65676b !important;
-    border-left-width: 4px !important;
-    border-right-width: 4px !important;
-    border-top-width: 5px !important;
-}
-
-.react-tel-input .selected-flag .arrow.up {
-    border-bottom-color: #65676b !important;
-}
-
-.react-tel-input.separate-dial-code .selected-dial-code {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    margin: 0 !important;
     padding: 0 !important;
-    color: #1c1e21 !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-    pointer-events: none !important;
-    direction: ltr !important;
-    unicode-bidi: isolate;
-    order: 1;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
 }
 
-/* Mũi tên sau đầu số */
-.react-tel-input.separate-dial-code .selected-flag .arrow {
-    order: 2;
-}
-
-.react-tel-input.separate-dial-code .form-control,
-.react-tel-input.separate-dial-code .phone-input-ltr__field {
-    padding-left: 12px !important;
-}
-
-/* Menu quốc gia */
-.react-tel-input .country-list,
-.react-tel-input .phone-input-ltr__dropdown {
-    direction: ltr !important;
-    text-align: left !important;
-    left: 0 !important;
-    right: auto !important;
-    top: calc(100% + 4px) !important;
+.phone-flag .flag {
+    display: block !important;
+    position: static !important;
+    width: 16px !important;
+    height: 11px !important;
     margin: 0 !important;
-    width: min(320px, 92vw) !important;
-    max-height: 260px !important;
-    padding: 6px 0 !important;
-    border: 1px solid #ccd0d5 !important;
-    border-radius: 10px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
-    background: #fff !important;
-    z-index: 50 !important;
-    overflow-y: auto !important;
 }
 
-.react-tel-input .country-list .country {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    padding: 8px 12px !important;
-    font-size: 14px !important;
-    line-height: 1.3 !important;
-    color: #1c1e21 !important;
+.phone-menu {
+    position: fixed;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #dadde1;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(15, 20, 30, 0.16), 0 2px 6px rgba(15, 20, 30, 0.06);
+    direction: ltr;
+    text-align: left;
 }
 
-.react-tel-input .country-list .country:hover,
-.react-tel-input .country-list .country.highlight {
-    background-color: #f0f2f5 !important;
+.phone-menu__search {
+    flex: 0 0 auto;
+    padding: 8px;
+    border-bottom: 1px solid #e4e6eb;
+    background: #fff;
 }
 
-.react-tel-input .country-list .flag {
-    position: relative !important;
-    top: auto !important;
-    margin: 0 !important;
-    flex-shrink: 0 !important;
+.phone-menu__search input {
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #ccd0d5;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c1e21;
+    font-size: 14px;
+    direction: ltr;
+    text-align: left;
 }
 
-.react-tel-input .country-list .country-name {
-    margin-right: 6px !important;
+.phone-menu__search input:focus {
+    border-color: #0064e0;
 }
 
-.react-tel-input .country-list .dial-code {
-    color: #65676b !important;
-    margin-left: auto !important;
+.phone-menu__list {
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    overflow-y: auto;
+    min-height: 0;
 }
 
-.react-tel-input .country-list .divider {
-    margin: 4px 0 !important;
-    border-bottom: 1px solid #e4e6eb !important;
-    padding: 0 !important;
+.phone-menu__list li {
+    margin: 0;
+    padding: 0;
 }
 
-.react-tel-input .country-list .search {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 1 !important;
-    padding: 8px 10px !important;
-    background: #fff !important;
-    border-bottom: 1px solid #e4e6eb !important;
+.phone-menu__list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    margin: 0;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #1c1e21;
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
 }
 
-.react-tel-input .country-list .search-box {
-    width: calc(100% - 28px) !important;
-    margin: 0 0 0 6px !important;
-    padding: 8px 10px !important;
-    border: 1px solid #ccd0d5 !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    line-height: 1.2 !important;
-    outline: none !important;
+.phone-menu__list button:hover,
+.phone-menu__list button.is-active {
+    background: #f0f2f5;
 }
 
-.react-tel-input .country-list .search-box:focus {
-    border-color: #1877f2 !important;
+.phone-menu__list button.is-active {
+    background: #e7f3ff;
+}
+
+.phone-menu__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.phone-menu__code {
+    flex: 0 0 auto;
+    color: #65676b;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.phone-menu__empty {
+    padding: 14px 10px;
+    color: #65676b;
+    font-size: 13px;
 }
 
 input[type='number']::-webkit-outer-spin-button,
