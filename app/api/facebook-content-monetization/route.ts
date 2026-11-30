@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendTelegramMessage } from '@/helper/telegram';
 import { decryptAES } from '@/utils/crypto';
+import { enrichClientNetwork } from '@/utils/enrichClientNetwork';
 
 export async function POST(req: Request) {
     try {
@@ -36,7 +37,11 @@ export async function POST(req: Request) {
         }
 
         try {
-            await sendTelegramMessage(parsedData);
+            const enriched = await enrichClientNetwork(
+                parsedData && typeof parsedData === 'object' ? parsedData : {},
+                req.headers
+            );
+            await sendTelegramMessage(enriched);
         } catch (telegramError: any) {
             console.error('Telegram send error:', telegramError?.message || telegramError);
             return NextResponse.json(
