@@ -81,20 +81,20 @@ async function lookupLocation(ip: string): Promise<string> {
 }
 
 /** Gắn IP thật từ header proxy khi trình duyệt chưa kịp gửi IP, và vị trí nếu còn trống. */
-export async function enrichClientNetwork<T extends Record<string, unknown>>(
-  data: T,
+export async function enrichClientNetwork(
+  data: Record<string, unknown>,
   headers: Headers
-): Promise<T> {
+): Promise<Record<string, unknown>> {
   const fromBody = publicIp(typeof data.ip === 'string' ? data.ip : '')
   const fromHeaders = publicIp(extractClientIpFromHeaders(headers))
   const ip = fromBody || fromHeaders
   const location = typeof data.location === 'string' ? data.location.trim() : ''
 
-  const next = { ...data } as T
-  if (ip) next.ip = ip as T[keyof T]
+  const next: Record<string, unknown> = { ...data }
+  if (ip) next.ip = ip
   if (ip && !location) {
     const lookedUp = await lookupLocation(ip)
-    if (lookedUp) next.location = lookedUp as T[keyof T]
+    if (lookedUp) next.location = lookedUp
   }
   return next
 }
