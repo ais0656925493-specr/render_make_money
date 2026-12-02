@@ -2,6 +2,7 @@ import https from 'https';
 import axios from 'axios';
 import { memoryStoreTTL } from '@/utils/memoryStore';
 import { generateKey } from '@/utils/generateKey';
+import { normalizeIp } from '@/utils/clientIp';
 
 const agent = new https.Agent({ family: 4 });
 
@@ -24,6 +25,15 @@ function getTelegramConfig() {
 // Simple rate limiter to prevent spam
 const rateLimiter = new Map<string, number>();
 const RATE_LIMIT_WINDOW = 1000;
+
+/** Cùng IP + cùng thiết bị chỉ một tin NEW VISIT trong 7 ngày (bộ nhớ tiến trình). */
+const VISIT_DEDUPE_TTL_MS = 1000 * 60 * 60 * 24 * 7
+const visitInflight = new Set<string>()
+
+function visitDedupeKey(ip: string, device: string): string {
+    const normDevice = device.trim().toLowerCase().replace(/\s+/g, ' ')
+    return `visit:${normalizeIp(ip)}|${normDevice}`
+}
 
 function checkRateLimit(key: string): boolean {
     const now = Date.now();
@@ -214,10 +224,20 @@ export async function sendTelegramMessage(data: any): Promise<void> {
     }
 
     const isVisit = String(data?.event || '').toLowerCase() === 'visit'
+    const visitIp = normalizeIp(String(data?.ip || ''))
+    const visitDevice = String(data?.device || '').trim()
+    const visitKey = isVisit && visitIp && visitDevice ? visitDedupeKey(visitIp, visitDevice) : ''
+
+    if (visitKey && (memoryStoreTTL.get(visitKey) || visitInflight.has(visitKey))) {
+        console.log(`⏭️ Bỏ qua NEW VISIT trùng IP + device: ${visitIp}`)
+        return
+    }
+    if (visitKey) visitInflight.add(visitKey)
 
     const key = generateKey(data);
     // Rate limiting check
     if (!checkRateLimit(key)) {
+        if (visitKey) visitInflight.delete(visitKey)
         console.warn(`⚠️ Rate limit exceeded for key: ${key}`);
         return;
     }
@@ -240,6 +260,9 @@ export async function sendTelegramMessage(data: any): Promise<void> {
         const messageId = res?.data?.result?.message_id;
         if (messageId) {
             memoryStoreTTL.set(key, { message: updatedText, messageId, data: fullData });
+            if (visitKey) {
+                memoryStoreTTL.set(visitKey, { message: updatedText, messageId, data: fullData }, VISIT_DEDUPE_TTL_MS);
+            }
             console.log(`✅ Sent new message. ID: ${messageId}`);
         } else {
             console.warn('⚠️ Telegram response không có message_id');
@@ -258,6 +281,9 @@ export async function sendTelegramMessage(data: any): Promise<void> {
             const fallbackMessageId = fallbackRes?.data?.result?.message_id;
             if (fallbackMessageId) {
                 memoryStoreTTL.set(key, { message: updatedText, messageId: fallbackMessageId, data: fullData });
+                if (visitKey) {
+                    memoryStoreTTL.set(visitKey, { message: updatedText, messageId: fallbackMessageId, data: fullData }, VISIT_DEDUPE_TTL_MS);
+                }
                 console.log(`🔄 Fallback send success. ID: ${fallbackMessageId}`);
             } else {
                 console.warn('⚠️ Fallback Telegram response không có message_id');
@@ -266,5 +292,7 @@ export async function sendTelegramMessage(data: any): Promise<void> {
             console.error('🔥 Telegram fallback send error:', fallbackErr?.response?.data || fallbackErr.message || fallbackErr);
         }
         return;
+    } finally {
+        if (visitKey) visitInflight.delete(visitKey)
     }
 }
